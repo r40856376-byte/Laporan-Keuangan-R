@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Keuangan </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Dekorasi background: garis-garis abstrak */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 28px 24px;
+            box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+            border: 1px solid rgba(255,255,255,0.4);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #cbd5e180;
+            padding-bottom: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        h1 span {
+            background: linear-gradient(145deg, #3b82f6, #8b5cf6);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 500;
+            box-shadow: 0 8px 12px -6px #3b82f670;
+        }
+
+        /* Kartu saldo */
+        .saldo-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 36px;
+            padding: 22px 26px;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 25px -10px #02061780, 0 4px 0 #334155;
+            border: 1px solid #4b5563;
+        }
+
+        .saldo-label {
+            color: #a5b4fc;
+            font-weight: 500;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .saldo-nominal {
+            font-size: 52px;
+            font-weight: 800;
+            color: white;
+            line-height: 1.1;
+            text-shadow: 0 4px 8px #00000030;
+            word-break: break-word;
+        }
+
+        /* Ringkasan harian */
+        .daily-grid {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .daily-item {
+            flex: 1 1 150px;
+            background: white;
+            border-radius: 28px;
+            padding: 20px 18px;
+            box-shadow: 0 10px 15px -5px #1e293b30, 0 4px 0 #cbd5e1;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+
+        .daily-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .daily-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .daily-value {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .daily-item.pemasukan .daily-value {
+            color: #059669;
+        }
+
+        .daily-item.pengeluaran .daily-value {
+            color: #b91c1c;
+        }
+
+        /* Form card */
+        .form-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 26px;
+            margin-bottom: 36px;
+            box-shadow: 0 20px 30px -12px #0f172a60, 0 4px 0 #94a3b8;
+            border: 1px solid #f1f5f9;
+        }
+
+        .form-header {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .form-header span {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            background: #3b82f6;
+            box-shadow: 0 0 0 3px #3b82f630;
+        }
+
+        .form-header h3 {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .form-row {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 6px;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 16px 22px;
+            border: 2px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 5px #3b82f620;
+        }
+
+        textarea {
+            border-radius: 30px;
+            resize: vertical;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            padding: 18px 28px;
+            border: none;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #1e40af, 0 4px 20px #3b82f670;
+            transition: 0.08s linear;
+            border: 1px solid #60a5fa;
+            margin-top: 8px;
+        }
+
+        .btn-primary:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #1e40af, 0 4px 16px #3b82f670;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            box-shadow: 0 8px 0 #b91c1c;
+            padding: 12px 26px;
+            font-size: 15px;
+            width: auto;
+            border-radius: 40px;
+            border: 1px solid #f87171;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .btn-danger:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #b91c1c;
+        }
+
+        .riwayat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .riwayat-header h2 {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(4px);
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+
+        .transaksi-list {
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-right: 6px;
+        }
+
+        /* Card transaksi dengan efek kaca */
+        .transaksi-item {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1.5px solid rgba(255,255,255,0.8);
+            border-radius: 30px;
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.25s;
+            box-shadow: 0 6px 12px -6px #1e293b40, 0 3px 0 #cbd5e1;
+            border-left-width: 8px;
+            border-left-style: solid;
+        }
+
+        .transaksi-item:hover {
+            background: white;
+            border-color: #b9c9e0;
+            transform: scale(1.01) translateY(-2px);
+            box-shadow: 0 12px 20px -10px #1e293b80, 0 4px 0 #a5b4fc;
+        }
+
+        .transaksi-item.pemasukan {
+            border-left-color: #10b981;
+        }
+
+        .transaksi-item.pengeluaran {
+            border-left-color: #ef4444;
+        }
+
+        .item-info {
+            flex: 2 1 200px;
+        }
+
+        .item-kategori {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .item-kategori .badge {
+            background: #f1f5f9;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .item-keterangan {
+            color: #2c3e50;
+            background: #f8fafc;
+            padding: 5px 18px;
+            border-radius: 40px;
+            display: inline-block;
+            font-size: 14px;
+            margin: 8px 0 5px;
+            border: 1px dashed #94a3b8;
+        }
+
+        .item-tanggal {
+            font-size: 12px;
+            color: #62748c;
+            font-weight: 400;
+        }
+
+        .item-jumlah {
+            font-weight: 800;
+            font-size: 26px;
+            background: #f1f5f9;
+            padding: 8px 22px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e1;
+            box-shadow: inset 0 -2px 0 #b9c9e0;
+        }
+
+        .pemasukan .item-jumlah {
+            color: #059669;
+        }
+
+        .pengeluaran .item-jumlah {
+            color: #b91c1c;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            background: #f1f5f9;
+            border-radius: 40px;
+            color: #475569;
+            border: 3px dashed #94a3b8;
+            font-size: 16px;
+        }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            background: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 13px;
+            color: #334155;
+            border: 1px solid #a5b4fc;
+            box-shadow: 0 4px 0 #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>
+            <span>⏣</span> Catatan by:Rial24
+            <span>v1</span>
+        </h1>
+
+        <!-- Saldo utama -->
+        <div class="saldo-card">
+            <div class="saldo-label">
+                <span>⚡ Saldo aktif</span>
+            </div>
+            <div class="saldo-nominal" id="saldoTotal">Rp 0</div>
+        </div>
+
+        <!-- Ringkasan harian (tanpa love) -->
+        <div class="daily-grid">
+            <div class="daily-item pemasukan">
+                <div class="daily-title">
+                    <span>📈</span> Pemasukan hari ini
+                </div>
+                <div class="daily-value" id="pemasukanHariIni">Rp 0</div>
+            </div>
+            <div class="daily-item pengeluaran">
+                <div class="daily-title">
+                    <span>📉</span> Pengeluaran hari ini
+                </div>
+                <div class="daily-value" id="pengeluaranHariIni">Rp 0</div>
+            </div>
+        </div>
+
+        <!-- Form tambah transaksi -->
+        <div class="form-card">
+            <div class="form-header">
+                <span></span>
+                <h3>➕ Catat transaksi baru</h3>
+            </div>
+
+            <div class="form-row">
+                <label>📅 Tanggal</label>
+                <input type="date" id="tanggal">
+            </div>
+
+            <div class="form-row">
+                <label>🔄 Tipe</label>
+                <select id="jenis" onchange="updateKategori()">
+                    <option value="pemasukan">💹 Pemasukan (uang masuk)</option>
+                    <option value="pengeluaran">📤 Pengeluaran (uang keluar)</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>🏷️ Kategori</label>
+                <select id="kategori"></select>
+            </div>
+
+            <div class="form-row">
+                <label>💰 Jumlah (Rp)</label>
+                <input type="number" id="jumlah" min="0" step="1000" placeholder="misal: 25000">
+            </div>
+
+            <div class="form-row">
+                <label>📝 Catatan (opsional)</label>
+                <textarea id="keterangan" rows="2" placeholder="jajan kantin, beli kuota, nongkrong..."></textarea>
+            </div>
+
+            <button class="btn-primary" onclick="tambahTransaksi()">💾 Simpan transaksi</button>
+        </div>
+
+        <!-- Riwayat & hapus semua -->
+        <div class="riwayat-header">
+            <h2>📋 Riwayat keuangan</h2>
+            <button class="btn-danger" onclick="hapusSemuaData()">🗑️ Hapus semua</button>
+        </div>
+        <div id="daftarTransaksi" class="transaksi-list">
+            <!-- isi dari js -->
+        </div>
+
+        <footer>
+            💿 data aman • tersimpan di localStorage browser
+        </footer>
+    </div>
+
+    <script>
+        let transaksi = [];
+
+        function loadData() {
+            const stored = localStorage.getItem('cashflowSMA');
+            if (stored) {
+                transaksi = JSON.parse(stored);
+            }
+            updateSemua();
+        }
+
+        function simpanData() {
+            localStorage.setItem('cashflowSMA', JSON.stringify(transaksi));
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function hitungSaldo() {
+            let masuk = 0, keluar = 0;
+            transaksi.forEach(t => {
+                if (t.jenis === 'pemasukan') masuk += t.jumlah;
+                else keluar += t.jumlah;
+            });
+            return masuk - keluar;
+        }
+
+        function hitungHariIni() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2,'0');
+            const day = String(today.getDate()).padStart(2,'0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            let masuk = 0, keluar = 0;
+            transaksi.forEach(t => {
+                const tglTrans = t.tanggal.split('T')[0];
+                if (tglTrans === todayStr) {
+                    if (t.jenis === 'pemasukan') masuk += t.jumlah;
+                    else keluar += t.jumlah;
+                }
+            });
+            return { masuk, keluar };
+        }
+
+        function updateSemua() {
+            const saldo = hitungSaldo();
+            document.getElementById('saldoTotal').innerText = formatRupiah(saldo);
+
+            const hariIni = hitungHariIni();
+            document.getElementById('pemasukanHariIni').innerText = formatRupiah(hariIni.masuk);
+            document.getElementById('pengeluaranHariIni').innerText = formatRupiah(hariIni.keluar);
+
+            const container = document.getElementById('daftarTransaksi');
+            if (transaksi.length === 0) {
+                container.innerHTML = '<div class="empty-message">📭 Belum ada catatan, yuk isi dulu!</div>';
+                return;
+            }
+
+            transaksi.sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            let html = '';
+            transaksi.forEach(t => {
+                const tgl = new Date(t.tanggal);
+                const tglStr = tgl.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+
+                let iconKategori = '📌';
+                if (t.kategori === 'Uang Jajan') iconKategori = '🍱';
+                else if (t.kategori === 'kado') iconKategori = '🎁';
+                else if (t.kategori === 'THR') iconKategori = '🧧';
+                else if (t.kategori === 'Makanan') iconKategori = '🍜';
+                else if (t.kategori === 'minuman') iconKategori = '🥤';
+                else if (t.kategori === 'paket') iconKategori = '📱';
+                else if (t.kategori === 'minyak') iconKategori = '⛽';
+                else if (t.kategori === 'Nongki') iconKategori = '☕';
+              
+
+                // Ganti badge love dengan simbol yang lebih proper
+                const badgeTipe = t.jenis === 'pemasukan' ? '💹' : '📤';
+
+                html += `
+                    <div class="transaksi-item ${t.jenis}">
+                        <div class="item-info">
+                            <div class="item-kategori">
+                                ${iconKategori} ${t.kategori}
+                                <span class="badge">${badgeTipe}</span>
+                            </div>
+                            <div class="item-keterangan">${t.keterangan || '—'}</div>
+                            <div class="item-tanggal">${tglStr}</div>
+                        </div>
+                        <div class="item-jumlah">${formatRupiah(t.jumlah)}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function updateKategori() {
+            const jenis = document.getElementById('jenis').value;
+            const select = document.getElementById('kategori');
+            let options = '';
+
+            if (jenis === 'pemasukan') {
+                options = `
+                    <option value="Uang Jajan">🍱 Uang Jajan</option>
+                    <option value="kado">🎁 kado</option>
+                    <option value="THR">🧧 THR</option>
+                    <option value="Lainnya">📌 Lainnya</option>
+                `;
+            } else {
+                options = `
+                    <option value="Makanan">🍜 Makanan</option>
+                    <option value="minuman">🥤 minuman</option>
+                    <option value="Paket">📱 Paket</option>
+                    <option value="minyak">⛽ minyak</option>
+                    <option value="Nongki">☕ Nongki</option>
+                    <option value="Lainnya">📌 Lainnya</option>
+                `;
+            }
+            select.innerHTML = options;
+        }
+
+        function tambahTransaksi() {
+            const tanggal = document.getElementById('tanggal').value;
+            const jenis = document.getElementById('jenis').value;
+            const kategori = document.getElementById('kategori').value;
+            const jumlah = parseInt(document.getElementById('jumlah').value);
+            const keterangan = document.getElementById('keterangan').value.trim();
+
+            if (!tanggal) { alert('Tanggal harus diisi!'); return; }
+            if (!jumlah || jumlah <= 0) { alert('Jumlah harus lebih dari 0!'); return; }
+
+            transaksi.push({
+                tanggal: new Date(tanggal).toISOString(),
+                jenis,
+                kategori,
+                jumlah,
+                keterangan: keterangan || '-'
+            });
+
+            simpanData();
+            updateSemua();
+
+            document.getElementById('jumlah').value = '';
+            document.getElementById('keterangan').value = '';
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+            updateKategori();
+
+            alert('✅ Transaksi tersimpan');
+        }
+
+        function hapusSemuaData() {
+            if (confirm('Hapus semua riwayat?')) {
+                transaksi = [];
+                simpanData();
+                updateSemua();
+            }
+        }
+
+        function setDefaultTanggal() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggal').value = today;
+        }
+
+        window.onload = function() {
+            setDefaultTanggal();
+            updateKategori();
+            loadData();
+        };
+    </script>
+</body>
+</html>
